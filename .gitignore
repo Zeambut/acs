@@ -9,6 +9,7 @@
 /tools/platform-tools/
 
 # Local user runtime files & recordings
+/dist/
 asc_keymap.json
 ats_keymap.json
 /recordings/
