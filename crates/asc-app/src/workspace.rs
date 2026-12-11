@@ -773,9 +773,6 @@ impl AscWorkspace {
         if cw <= 0.0 || ch <= 0.0 || dev_w == 0 || dev_h == 0 {
             return (0.0, 0.0, cw.max(1.0), ch.max(1.0));
         }
-        if dev_w > dev_h {
-            return (0.0, 0.0, cw, ch);
-        }
         let canvas_aspect = cw / ch;
         let dev_aspect = dev_w as f32 / dev_h as f32;
         if canvas_aspect > dev_aspect {
@@ -794,27 +791,6 @@ impl AscWorkspace {
         let (cw, ch) = self.canvas_size;
         if dev_w == 0 || dev_h == 0 || cw <= 0.0 || ch <= 0.0 {
             return None;
-        }
-        if dev_w > dev_h {
-            let nx = if clamp {
-                (x / cw).clamp(0.0, 1.0)
-            } else {
-                if x < 0.0 || x > cw {
-                    return None;
-                }
-                x / cw
-            };
-            let ny = if clamp {
-                (local_y / ch).clamp(0.0, 1.0)
-            } else {
-                if local_y < 0.0 || local_y > ch {
-                    return None;
-                }
-                local_y / ch
-            };
-            let dx = (nx * (dev_w - 1) as f32).round() as i32;
-            let dy = (ny * (dev_h - 1) as f32).round() as i32;
-            return Some((dx, dy));
         }
         if clamp {
             map_canvas_to_device_clamped(x, local_y, cw, ch, dev_w as u32, dev_h as u32)
@@ -2981,15 +2957,9 @@ impl AscWorkspace {
             }))
             .drag_over::<ExternalPaths>(|style, _, _, _| style.border_2().border_color(Theme::accent()))
             .child(if let Some(ref render_img) = self.cached_image {
-                let (dev_w, dev_h) = self.device_resolution();
-                let fit = if dev_w > dev_h {
-                    ObjectFit::Fill
-                } else {
-                    ObjectFit::Contain
-                };
                 img(Arc::clone(render_img))
                     .size_full()
-                    .object_fit(fit)
+                    .object_fit(ObjectFit::Contain)
                     .into_any_element()
             } else {
                 div().into_any_element()
