@@ -1,0 +1,23 @@
+# Rust / Cargo build output
+/target/
+**/*.rs.bk
+*.pdb
+
+# Custom Java server build intermediates & downloaded SDK/R8 tools
+/server/build/
+/tools/android-build/
+/tools/platform-tools/
+
+# Local user runtime files & recordings
+asc_keymap.json
+ats_keymap.json
+/recordings/
+/downloads/
+*.mkv
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

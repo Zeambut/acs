@@ -1,0 +1,10 @@
+[package]
+name = "asc-hid"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+asc-keymap = { path = "../asc-keymap" }
+gilrs.workspace = true
+tracing.workspace = true

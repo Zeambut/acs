@@ -1,0 +1,17 @@
+[package]
+name = "asc-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+asc-adb = { path = "../asc-adb" }
+asc-core = { path = "../asc-core" }
+asc-protocol = { path = "../asc-protocol" }
+asc-video = { path = "../asc-video" }
+gpui.workspace = true
+image.workspace = true
+smallvec.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

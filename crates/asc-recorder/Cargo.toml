@@ -1,0 +1,10 @@
+[package]
+name = "asc-recorder"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+asc-protocol = { path = "../asc-protocol" }
+thiserror.workspace = true
+tracing.workspace = true
