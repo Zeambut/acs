@@ -44,10 +44,8 @@ gpui = "0.2.2"
 [profile.dev]
 debug = 0
 
-# Full release-grade optimization while inheriting dev profile so GPUI compiles
-# shaders cleanly via d3dcompiler_47 without requiring fxc.exe
 [profile.fast]
-inherits = "dev"
+inherits = "release"
 opt-level = 3
 lto = "thin"
 codegen-units = 1

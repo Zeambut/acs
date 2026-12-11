@@ -7,6 +7,7 @@
 /server/build/
 /tools/android-build/
 /tools/platform-tools/
+/tools/fxc-shim.exe
 
 # Local user runtime files & recordings
 /dist/
