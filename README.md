@@ -85,6 +85,10 @@ cargo build --profile fast -p asc-app
 
 Place `adb.exe` (+ `AdbWinApi.dll`, `AdbWinUsbApi.dll`) and `tools/asc-server.jar` next to `asc-app.exe` (or keep `adb` in `PATH`).
 
+## Acknowledgments
+
+Inspired by [scrcpy](https://github.com/Genymobile/scrcpy).
+
 ## License
 
 MIT
