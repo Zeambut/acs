@@ -43,10 +43,10 @@ gpui = "0.2.2"
 [profile.dev]
 debug = 0
 
-# Full release-grade optimization (opt-level 3 + thin LTO + stripped)
-# while inheriting dev profile so GPUI compiles shaders cleanly via d3dcompiler_47 without fxc.exe
+# Full release-grade optimization + precompiled embedded DXBC shaders (via tools/fxc-shim.exe)
+# so asc-app.exe runs cleanly on other PCs without needing local .hlsl paths
 [profile.fast]
-inherits = "dev"
+inherits = "release"
 opt-level = 3
 lto = "thin"
 codegen-units = 1
