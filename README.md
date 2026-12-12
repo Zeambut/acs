@@ -43,7 +43,7 @@ Desktop Android screen mirroring and control client for Windows built with **Rus
 │   ├── asc-protocol/         # Binary wire protocol (video, audio, control, UHID)
 │   ├── asc-adb/              # ADB discovery, Wi-Fi mDNS, APK install, file transfer, battery/apps
 │   ├── asc-video/            # H.264 / H.265 / AV1 decoders + BGRA frame buffer
-│   ├── asc-audio/            # Opus / AAC / FLAC / Raw decoders + WASAPI playback
+│   ├── asc-audio/            # Opus / FLAC / Raw PCM decoders + WASAPI playback
 │   ├── asc-recorder/         # Pure-Rust streaming Matroska (.mkv) muxer
 │   ├── asc-hid/              # HID/UHID descriptors & SDL2 GameControllerDB poller
 │   ├── asc-keymap/           # Multi-touch keymapper engine & JSON profiles
@@ -71,9 +71,15 @@ Desktop Android screen mirroring and control client for Windows built with **Rus
 
 Outputs `tools\asc-server.jar`.
 
-### 2. Build Desktop Client
+### 2. Build Shader Shim & Desktop Client
 
-Using `cargo-xwin`:
+If building `--profile fast` from a fresh clone (without Windows SDK `fxc.exe`), compile the bundled shader shim once so GPUI precompiles and embeds DXBC shaders into `asc-app.exe`:
+
+```powershell
+clang -O2 tools\fxc_shim.c -o tools\fxc-shim.exe
+```
+
+Then build with `cargo-xwin`:
 
 ```powershell
 cargo xwin build --target x86_64-pc-windows-msvc --profile fast -p asc-app
@@ -85,7 +91,7 @@ Or with standard MSVC toolchain:
 cargo build --profile fast -p asc-app
 ```
 
-Place `adb.exe` (+ `AdbWinApi.dll`, `AdbWinUsbApi.dll`) and `tools/asc-server.jar` next to `asc-app.exe` (or keep `adb` in `PATH`).
+Place `adb.exe` (+ `AdbWinApi.dll`, `AdbWinUsbApi.dll`) and `tools/asc-server.jar` next to `asc-app.exe` (or keep `adb` in `PATH`). `adb.exe` is not bundled in releases.
 
 ## Acknowledgments
 
@@ -95,4 +101,4 @@ Inspired by [scrcpy](https://github.com/Genymobile/scrcpy).
 
 MIT — see [LICENSE](LICENSE) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
-> **Note:** ASC is an independent open-source project and is not affiliated with Genymobile (`scrcpy`), OBS Project, Google/Android, or Cisco. Hardware/OS video decoding uses Windows Media Foundation; optional software H.264 fallback only loads an official prebuilt Cisco OpenH264 binary (`openh264-*.dll`) dynamically if supplied by the user. `adb.exe` is not bundled and must be provided separately by the user.
+> **Disclaimer:** ASC is an independent open-source project and is not affiliated with Genymobile (`scrcpy`), OBS Project, Google/Android, or Cisco.
