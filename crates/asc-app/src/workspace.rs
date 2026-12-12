@@ -2479,7 +2479,6 @@ impl AscWorkspace {
                                 div().flex().gap_1().children(
                                     [
                                         AudioCodec::Opus,
-                                        AudioCodec::Aac,
                                         AudioCodec::Flac,
                                         AudioCodec::Raw,
                                     ]

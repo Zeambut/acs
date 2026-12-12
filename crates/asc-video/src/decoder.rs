@@ -1,5 +1,6 @@
 use asc_protocol::VideoCodec;
-use openh264::decoder::Decoder as Oh264Decoder;
+use openh264::OpenH264API;
+use openh264::decoder::{Decoder as Oh264Decoder, DecoderConfig};
 use openh264::formats::YUVSource;
 use tracing::{info, warn};
 
@@ -37,26 +38,26 @@ pub fn create_video_decoder(
     let codec = VideoCodec::from_codec_id(codec_id).ok_or(VideoError::UnsupportedCodec(codec_id))?;
     match codec {
         VideoCodec::H264 => {
-            match OpenH264Decoder::new() {
-                Ok(sw) => {
-                    info!("Using OpenH264 H.264 decoder");
-                    return Ok(Box::new(sw));
-                }
-                Err(err) => {
-                    warn!("OpenH264 init failed ({err}), falling back to Media Foundation");
-                }
-            }
             #[cfg(windows)]
             {
-                let hw = HwMediaFoundationDecoder::new(VideoCodec::H264, width, height)?;
-                info!("Using Windows Media Foundation H.264 decoder");
-                return Ok(Box::new(hw));
+                match HwMediaFoundationDecoder::new(VideoCodec::H264, width, height) {
+                    Ok(hw) => {
+                        info!("Using Windows Media Foundation H.264 decoder");
+                        return Ok(Box::new(hw));
+                    }
+                    Err(err) => {
+                        warn!(
+                            "Windows Media Foundation H.264 init failed ({err}), trying Cisco OpenH264 DLL fallback"
+                        );
+                    }
+                }
             }
             #[cfg(not(windows))]
-            {
-                let _ = (width, height);
-                Err(VideoError::Init("H264", "No H.264 decoder available".into()))
-            }
+            let _ = (width, height);
+
+            let sw = OpenH264Decoder::new()?;
+            info!("Using Cisco OpenH264 (dynamic DLL) H.264 decoder");
+            Ok(Box::new(sw))
         }
         VideoCodec::H265 => {
             #[cfg(windows)]
@@ -100,12 +101,54 @@ pub struct OpenH264Decoder {
 
 impl OpenH264Decoder {
     pub fn new() -> Result<Self, VideoError> {
-        let decoder = Oh264Decoder::new().map_err(|e| VideoError::Init("OpenH264", e.to_string()))?;
+        let api = load_cisco_openh264_api()?;
+        let decoder = Oh264Decoder::with_api_config(api, DecoderConfig::default())
+            .map_err(|e| VideoError::Init("OpenH264", e.to_string()))?;
         Ok(Self {
             decoder,
             config_nal: Vec::new(),
         })
     }
+}
+
+/// Dynamically loads Cisco's official prebuilt OpenH264 binary (`openh264-*.dll`)
+/// so no H.264 codec source is statically linked into the executable.
+fn load_cisco_openh264_api() -> Result<OpenH264API, VideoError> {
+    let mut candidates: Vec<std::path::PathBuf> = Vec::new();
+    if let Ok(p) = std::env::var("OPENH264_PATH") {
+        let p = p.trim();
+        if !p.is_empty() {
+            candidates.push(std::path::PathBuf::from(p));
+        }
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            if let Ok(entries) = std::fs::read_dir(dir) {
+                for entry in entries.flatten() {
+                    let path = entry.path();
+                    if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
+                        let lower = name.to_ascii_lowercase();
+                        if lower.starts_with("openh264") && lower.ends_with(".dll") {
+                            candidates.push(path);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    for path in candidates {
+        if path.is_file() {
+            if let Ok(api) = OpenH264API::from_blob_path(&path) {
+                return Ok(api);
+            }
+        }
+    }
+
+    Err(VideoError::Init(
+        "OpenH264",
+        "Cisco prebuilt OpenH264 DLL not found (place official openh264-*.dll next to asc-app.exe or set OPENH264_PATH)".into(),
+    ))
 }
 
 impl VideoDecoder for OpenH264Decoder {

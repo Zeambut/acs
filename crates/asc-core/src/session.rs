@@ -541,7 +541,7 @@ async fn connect_video_with_retry(
             let _ = stream.set_nodelay(true);
             let mut dummy = [0u8; 1];
             if stream.read_exact(&mut dummy).await.is_ok() {
-                debug!(port, attempt, "Connected to scrcpy-server video socket");
+                debug!(port, attempt, "Connected to asc-server video socket");
                 return Ok((stream, dummy[0]));
             }
         }

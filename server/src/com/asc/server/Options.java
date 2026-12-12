@@ -1,7 +1,7 @@
 package com.asc.server;
 
 public final class Options {
-    public String socketName = "scrcpy";
+    public String socketName = "asc";
     public String videoCodec = "h264";
     public int videoBitRate = 8_000_000;
     public int maxSize = 1280;

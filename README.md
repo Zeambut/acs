@@ -6,8 +6,8 @@ Desktop Android screen mirroring and control client for Windows built with **Rus
 
 ## Features
 
-- **Low-Latency Mirroring**: Multi-codec video pipeline (`H.264` via OpenH264 / Windows Media Foundation, `H.265/HEVC` & `AV1` via Windows Media Foundation) with automatic dynamic rotation (`Portrait <-> Landscape`).
-- **Audio Forwarding**: Multi-codec Android audio capture (`Opus`, `AAC`, `FLAC`, `Raw PCM`) streamed to Windows WASAPI (`cpal`).
+- **Low-Latency Mirroring**: Multi-codec video pipeline (`H.264`, `H.265/HEVC`, and `AV1` via Windows Media Foundation, with optional dynamic Cisco `openh264-*.dll` software fallback) with automatic dynamic rotation (`Portrait <-> Landscape`).
+- **Audio Forwarding**: Royalty-free multi-codec Android audio capture (`Opus`, `FLAC`, `Raw PCM`) streamed to Windows WASAPI (`cpal`).
 - **Input & Physical HID**: Mouse, scroll wheel, keyboard, two-way Windows <-> Android clipboard sync, USB/UHID keyboard & mouse simulation, and SDL2 GameControllerDB gamepad support.
 - **Custom Keymapper**: Emulator-style gamepad & keyboard-to-touch overlay (`Alt+K` visual drag-and-drop editor, `Alt+J` live toggle, built-in FPS/MOBA presets, saved to `asc_keymap.json`).
 - **Recording & Virtual Webcam**: Streaming pure-Rust Matroska (`.mkv`) recorder (`Alt+R`) and Windows OBS Virtual Camera / Linux V4L2 webcam sink (`Alt+W`).
@@ -91,6 +91,8 @@ Place `adb.exe` (+ `AdbWinApi.dll`, `AdbWinUsbApi.dll`) and `tools/asc-server.ja
 
 Inspired by [scrcpy](https://github.com/Genymobile/scrcpy).
 
-## License
+## License & Notices
 
 MIT — see [LICENSE](LICENSE) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+> **Note:** ASC is an independent open-source project and is not affiliated with Genymobile (`scrcpy`), OBS Project, Google/Android, or Cisco. Hardware/OS video decoding uses Windows Media Foundation; optional software H.264 fallback only loads an official prebuilt Cisco OpenH264 binary (`openh264-*.dll`) dynamically if supplied by the user. `adb.exe` is not bundled and must be provided separately by the user.

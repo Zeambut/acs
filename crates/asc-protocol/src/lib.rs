@@ -12,7 +12,7 @@ pub use frame::{MediaPacketHeader, MediaStreamKind};
 
 pub const SCRCPY_SERVER_VERSION: &str = "3.3.1";
 
-pub const DEFAULT_SOCKET_NAME: &str = "scrcpy";
+pub const DEFAULT_SOCKET_NAME: &str = "asc";
 
 #[derive(Debug, thiserror::Error)]
 pub enum ProtocolError {

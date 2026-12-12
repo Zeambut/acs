@@ -4202,7 +4202,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77a77c1e18503537113d77b1b1d05274e81fa9f44843c06be2d735adb19f7c9d"
 dependencies = [
  "cc",
+ "libloading",
  "nasm-rs",
+ "sha2 0.10.9",
  "walkdir",
 ]
 
@@ -5778,7 +5780,6 @@ checksum = "5773a4c030a19d9bfaa090f49746ff35c75dfddfa700df7a5939d5e076a57039"
 dependencies = [
  "lazy_static",
  "symphonia-bundle-flac",
- "symphonia-codec-aac",
  "symphonia-core",
  "symphonia-metadata",
 ]
@@ -5793,17 +5794,6 @@ dependencies = [
  "symphonia-core",
  "symphonia-metadata",
  "symphonia-utils-xiph",
-]
-
-[[package]]
-name = "symphonia-codec-aac"
-version = "0.5.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4c263845aa86881416849c1729a54c7f55164f8b96111dba59de46849e73a790"
-dependencies = [
- "lazy_static",
- "log",
- "symphonia-core",
 ]
 
 [[package]]

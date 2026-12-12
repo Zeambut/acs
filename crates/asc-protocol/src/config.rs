@@ -153,6 +153,7 @@ impl SessionConfig {
             "send_frame_meta=true".to_string(),
             "send_dummy_byte=true".to_string(),
             "cleanup=true".to_string(),
+            format!("socket_name={}", self.socket_name),
             format!("video_codec={}", self.video_codec.as_arg()),
             format!("video_bit_rate={}", self.video_bit_rate),
             format!("audio={}", self.audio_enabled),

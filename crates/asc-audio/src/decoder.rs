@@ -2,7 +2,7 @@ use asc_protocol::AudioCodec;
 use rusty_opus::OpusDecoder as RustyOpusDecoder;
 use symphonia::core::audio::SampleBuffer;
 use symphonia::core::codecs::{
-    CODEC_TYPE_AAC, CODEC_TYPE_FLAC, CodecParameters, Decoder as SymphoniaDecoder, DecoderOptions,
+    CODEC_TYPE_FLAC, CodecParameters, Decoder as SymphoniaDecoder, DecoderOptions,
 };
 use symphonia::core::formats::Packet;
 use symphonia::default::get_codecs;
@@ -20,7 +20,9 @@ pub fn create_audio_decoder(codec_id: u32) -> Result<Box<dyn AudioDecoder>, Audi
     match codec {
         AudioCodec::Raw => Ok(Box::new(RawAudioDecoder)),
         AudioCodec::Opus => Ok(Box::new(OpusAudioDecoder::new()?)),
-        AudioCodec::Aac => Ok(Box::new(AacAudioDecoder::new())),
+        AudioCodec::Aac => Err(AudioError::StreamBuild(
+            "AAC decoding is disabled for patent-clean builds; use royalty-free Opus, FLAC, or Raw PCM".into(),
+        )),
         AudioCodec::Flac => Ok(Box::new(FlacAudioDecoder::new())),
     }
 }
@@ -82,61 +84,6 @@ impl AudioDecoder for OpusAudioDecoder {
             out.push((s.clamp(-1.0, 1.0) * i16::MAX as f32) as i16);
         }
         Ok(out)
-    }
-}
-
-pub struct AacAudioDecoder {
-    decoder: Option<Box<dyn SymphoniaDecoder>>,
-    sample_buf: Option<SampleBuffer<i16>>,
-}
-
-impl Default for AacAudioDecoder {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl AacAudioDecoder {
-    pub fn new() -> Self {
-        Self {
-            decoder: None,
-            sample_buf: None,
-        }
-    }
-
-    fn init_with_config(&mut self, asc: &[u8]) -> Result<(), AudioError> {
-        let mut params = CodecParameters::new();
-        params
-            .for_codec(CODEC_TYPE_AAC)
-            .with_sample_rate(48_000)
-            .with_extra_data(asc.to_vec().into_boxed_slice());
-
-        let dec = get_codecs()
-            .make(&params, &DecoderOptions::default())
-            .map_err(|e| AudioError::StreamBuild(format!("Symphonia AAC init: {e}")))?;
-        self.decoder = Some(dec);
-        Ok(())
-    }
-}
-
-impl AudioDecoder for AacAudioDecoder {
-    fn name(&self) -> &'static str {
-        "AAC (Symphonia)"
-    }
-
-    fn decode_packet(&mut self, payload: &[u8], is_config: bool) -> Result<Vec<i16>, AudioError> {
-        if is_config {
-            self.init_with_config(payload)?;
-            return Ok(Vec::new());
-        }
-        if self.decoder.is_none() {
-            self.init_with_config(&[0x11, 0x90])?;
-        }
-        decode_symphonia_packet(
-            self.decoder.as_mut().unwrap(),
-            &mut self.sample_buf,
-            payload,
-        )
     }
 }
 

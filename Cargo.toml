@@ -28,10 +28,12 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 parking_lot = "0.12"
-openh264 = "0.6"
+# Optional software H.264 fallback via dynamic loading of Cisco's official prebuilt OpenH264 binary
+# (no statically-linked H.264 code embedded in the binary)
+openh264 = { version = "0.6", default-features = false, features = ["libloading"] }
 cpal = "0.15"
 rusty-opus = "1.2"
-symphonia = { version = "0.5", default-features = false, features = ["aac", "flac"] }
+symphonia = { version = "0.5", default-features = false, features = ["flac"] }
 nusb = "0.1"
 gilrs = "0.11"
 arboard = "3.4"
