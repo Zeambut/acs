@@ -3167,8 +3167,8 @@ impl AscWorkspace {
                                 .gap_1()
                                 .child(self.editor_pill(
                                     "km-preset-pubg",
-                                    "PUBG",
-                                    self.keymap_profile.name == "PUBG Mobile",
+                                    "FPS",
+                                    self.keymap_profile.name == "FPS / Battle Royale",
                                     cx.listener(|this, _, _, cx| {
                                         this.keymap_profile = KeymapProfile::preset_pubg();
                                         this.selected_binding_id = None;
@@ -3178,8 +3178,8 @@ impl AscWorkspace {
                                 ))
                                 .child(self.editor_pill(
                                     "km-preset-mlbb",
-                                    "MLBB",
-                                    self.keymap_profile.name == "Mobile Legends",
+                                    "MOBA",
+                                    self.keymap_profile.name == "MOBA",
                                     cx.listener(|this, _, _, cx| {
                                         this.keymap_profile = KeymapProfile::preset_mlbb();
                                         this.selected_binding_id = None;

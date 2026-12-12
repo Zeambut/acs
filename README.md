@@ -6,10 +6,10 @@ Desktop Android screen mirroring and control client for Windows built with **Rus
 
 ## Features
 
-- **Low-Latency Mirroring**: Multi-codec video pipeline (`H.264` via OpenH264, `H.265/HEVC` via Windows Media Foundation, `AV1` via dav1d) with automatic dynamic rotation (`Portrait <-> Landscape`).
+- **Low-Latency Mirroring**: Multi-codec video pipeline (`H.264` via OpenH264 / Windows Media Foundation, `H.265/HEVC` & `AV1` via Windows Media Foundation) with automatic dynamic rotation (`Portrait <-> Landscape`).
 - **Audio Forwarding**: Multi-codec Android audio capture (`Opus`, `AAC`, `FLAC`, `Raw PCM`) streamed to Windows WASAPI (`cpal`).
 - **Input & Physical HID**: Mouse, scroll wheel, keyboard, two-way Windows <-> Android clipboard sync, USB/UHID keyboard & mouse simulation, and SDL2 GameControllerDB gamepad support.
-- **Custom Keymapper**: Emulator-style gamepad & keyboard-to-touch overlay (`Alt+K` visual drag-and-drop editor, `Alt+J` live toggle, built-in PUBG/MLBB presets, saved to `asc_keymap.json`).
+- **Custom Keymapper**: Emulator-style gamepad & keyboard-to-touch overlay (`Alt+K` visual drag-and-drop editor, `Alt+J` live toggle, built-in FPS/MOBA presets, saved to `asc_keymap.json`).
 - **Recording & Virtual Webcam**: Streaming pure-Rust Matroska (`.mkv`) recorder (`Alt+R`) and Windows OBS Virtual Camera / Linux V4L2 webcam sink (`Alt+W`).
 - **Device Tools**: 1-click USB-to-Wi-Fi migration + mDNS auto-discovery, live battery & temperature readout, APK installer, two-way file transfer (`Kirim File` / `Tarik File` + drag-and-drop), quick app launcher, screen-off mirroring (`Alt+O`), virtual display (`720p`/`1080p`), and ADB-free AOAv2 OTG mode.
 
@@ -93,4 +93,4 @@ Inspired by [scrcpy](https://github.com/Genymobile/scrcpy).
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

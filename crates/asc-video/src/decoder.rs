@@ -1,10 +1,6 @@
 use asc_protocol::VideoCodec;
 use openh264::decoder::Decoder as Oh264Decoder;
 use openh264::formats::YUVSource;
-use rav1d_safe::src::managed::{
-    Decoder as Rav1dDecoder, Error as Rav1dManagedError, Planes, Settings as Rav1dSettings,
-    Strictness as Rav1dStrictness,
-};
 use tracing::{info, warn};
 
 #[cfg(windows)]
@@ -79,9 +75,20 @@ pub fn create_video_decoder(
             }
         }
         VideoCodec::Av1 => {
-            let av1 = Dav1dDecoder::new()?;
-            info!("Using rav1d-safe (dav1d) AV1 decoder");
-            Ok(Box::new(av1))
+            #[cfg(windows)]
+            {
+                let hw = HwMediaFoundationDecoder::new(VideoCodec::Av1, width, height)?;
+                info!("Using Windows Media Foundation AV1 decoder");
+                Ok(Box::new(hw))
+            }
+            #[cfg(not(windows))]
+            {
+                let _ = (width, height);
+                Err(VideoError::Init(
+                    "AV1",
+                    "AV1 decoding requires Windows Media Foundation (AV1 Video Extension)".into(),
+                ))
+            }
         }
     }
 }
@@ -148,195 +155,6 @@ impl VideoDecoder for OpenH264Decoder {
             w,
             h,
         );
-        Ok(Some((w as u32, h as u32, bgra)))
-    }
-}
-
-pub struct Dav1dDecoder {
-    decoder: Rav1dDecoder,
-    config_obu: Vec<u8>,
-}
-
-impl Dav1dDecoder {
-    pub fn new() -> Result<Self, VideoError> {
-        let mut settings = Rav1dSettings::default();
-        settings.threads = 1; // synchronous low-latency decode without multi-frame buffering
-        settings.max_frame_delay = 1;
-        settings.strictness = Rav1dStrictness::Lenient;
-        let decoder = Rav1dDecoder::with_settings(settings)
-            .map_err(|e| VideoError::Init("Dav1d/rav1d-safe", e.to_string()))?;
-        Ok(Self {
-            decoder,
-            config_obu: Vec::new(),
-        })
-    }
-
-    fn feed_obu(&mut self, data: &[u8]) -> Result<Option<rav1d_safe::src::managed::Frame>, VideoError> {
-        match self.decoder.decode(data) {
-            Ok(Some(frame)) => Ok(Some(frame)),
-            Ok(None) => self
-                .decoder
-                .get_frame()
-                .map_err(|e| VideoError::Decode("Dav1d", e.to_string())),
-            Err(err) if *err.error() == Rav1dManagedError::NeedMoreData => {
-                let drained = self
-                    .decoder
-                    .get_frame()
-                    .map_err(|e| VideoError::Decode("Dav1d", e.to_string()))?;
-                let _ = self.decoder.decode(data);
-                if drained.is_some() {
-                    Ok(drained)
-                } else {
-                    self.decoder
-                        .get_frame()
-                        .map_err(|e| VideoError::Decode("Dav1d", e.to_string()))
-                }
-            }
-            Err(err) => Err(VideoError::Decode("Dav1d", err.to_string())),
-        }
-    }
-}
-
-impl VideoDecoder for Dav1dDecoder {
-    fn name(&self) -> &'static str {
-        "dav1d / rav1d-safe (AV1)"
-    }
-
-    fn decode_packet(
-        &mut self,
-        payload: &[u8],
-        is_config: bool,
-        is_keyframe: bool,
-    ) -> Result<Option<(u32, u32, Vec<u8>)>, VideoError> {
-        if is_config {
-            let obu = if payload.len() > 4 && payload[0] == 0x81 {
-                &payload[4..]
-            } else {
-                payload
-            };
-            self.config_obu.clear();
-            self.config_obu.extend_from_slice(obu);
-            let _ = self.decoder.decode(obu);
-            return Ok(None);
-        }
-
-        let maybe_frame = if is_keyframe && !self.config_obu.is_empty() {
-            let mut combined = Vec::with_capacity(self.config_obu.len() + payload.len());
-            combined.extend_from_slice(&self.config_obu);
-            combined.extend_from_slice(payload);
-            self.feed_obu(&combined)?
-        } else {
-            self.feed_obu(payload)?
-        };
-
-        let Some(frame) = maybe_frame else {
-            return Ok(None);
-        };
-
-        let w = frame.width() as usize;
-        let h = frame.height() as usize;
-        let bgra = match frame.planes() {
-            Planes::Depth8(planes) => {
-                let y = planes.y();
-                let u = planes.u();
-                let v = planes.v();
-                let mut out = vec![0u8; w * h * 4];
-                match (u, v) {
-                    (Some(u_view), Some(v_view)) => {
-                        let cw = u_view.width().max(1);
-                        let ch = u_view.height().max(1);
-                        let x_shift = if cw < w { 1 } else { 0 };
-                        let y_shift = if ch < h { 1 } else { 0 };
-                        for row in 0..h {
-                            let y_row = y.row(row);
-                            let uv_r = (row >> y_shift).min(ch - 1);
-                            let u_row = u_view.row(uv_r);
-                            let v_row = v_view.row(uv_r);
-                            let out_row = row * w * 4;
-                            for col in 0..w {
-                                let uv_c = (col >> x_shift).min(cw - 1);
-                                let (r, g, b) = yuv_pixel_to_rgb(
-                                    y_row[col] as i32,
-                                    u_row[uv_c] as i32,
-                                    v_row[uv_c] as i32,
-                                );
-                                let idx = out_row + col * 4;
-                                out[idx] = b;
-                                out[idx + 1] = g;
-                                out[idx + 2] = r;
-                                out[idx + 3] = 255;
-                            }
-                        }
-                    }
-                    _ => {
-                        for row in 0..h {
-                            let y_row = y.row(row);
-                            let out_row = row * w * 4;
-                            for col in 0..w {
-                                let lum = y_row[col];
-                                let idx = out_row + col * 4;
-                                out[idx] = lum;
-                                out[idx + 1] = lum;
-                                out[idx + 2] = lum;
-                                out[idx + 3] = 255;
-                            }
-                        }
-                    }
-                }
-                out
-            }
-            Planes::Depth16(planes) => {
-                let shift = frame.bit_depth().saturating_sub(8);
-                let y = planes.y();
-                let u = planes.u();
-                let v = planes.v();
-                let mut out = vec![0u8; w * h * 4];
-                match (u, v) {
-                    (Some(u_view), Some(v_view)) => {
-                        let cw = u_view.width().max(1);
-                        let ch = u_view.height().max(1);
-                        let x_shift = if cw < w { 1 } else { 0 };
-                        let y_shift = if ch < h { 1 } else { 0 };
-                        for row in 0..h {
-                            let y_row = y.row(row);
-                            let uv_r = (row >> y_shift).min(ch - 1);
-                            let u_row = u_view.row(uv_r);
-                            let v_row = v_view.row(uv_r);
-                            let out_row = row * w * 4;
-                            for col in 0..w {
-                                let uv_c = (col >> x_shift).min(cw - 1);
-                                let (r, g, b) = yuv_pixel_to_rgb(
-                                    (y_row[col] >> shift) as i32,
-                                    (u_row[uv_c] >> shift) as i32,
-                                    (v_row[uv_c] >> shift) as i32,
-                                );
-                                let idx = out_row + col * 4;
-                                out[idx] = b;
-                                out[idx + 1] = g;
-                                out[idx + 2] = r;
-                                out[idx + 3] = 255;
-                            }
-                        }
-                    }
-                    _ => {
-                        for row in 0..h {
-                            let y_row = y.row(row);
-                            let out_row = row * w * 4;
-                            for col in 0..w {
-                                let lum = (y_row[col] >> shift) as u8;
-                                let idx = out_row + col * 4;
-                                out[idx] = lum;
-                                out[idx + 1] = lum;
-                                out[idx + 2] = lum;
-                                out[idx + 3] = 255;
-                            }
-                        }
-                    }
-                }
-                out
-            }
-        };
-
         Ok(Some((w as u32, h as u32, bgra)))
     }
 }

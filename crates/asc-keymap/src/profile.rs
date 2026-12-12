@@ -147,7 +147,7 @@ impl KeymapProfile {
 
     pub fn preset_pubg() -> Self {
         Self {
-            name: "PUBG Mobile".into(),
+            name: "FPS / Battle Royale".into(),
             bindings: vec![
                 TouchBinding {
                     id: 1,
@@ -238,7 +238,7 @@ impl KeymapProfile {
 
     pub fn preset_mlbb() -> Self {
         Self {
-            name: "Mobile Legends".into(),
+            name: "MOBA".into(),
             bindings: vec![
                 TouchBinding {
                     id: 1,

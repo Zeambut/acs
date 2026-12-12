@@ -7,7 +7,6 @@ license.workspace = true
 [dependencies]
 asc-protocol = { path = "../asc-protocol" }
 openh264.workspace = true
-rav1d-safe.workspace = true
 parking_lot.workspace = true
 thiserror.workspace = true
 tracing.workspace = true

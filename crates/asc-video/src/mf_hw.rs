@@ -15,6 +15,8 @@ use windows::core::GUID;
 use crate::decoder::{VideoDecoder, VideoError, nv12_to_bgra};
 
 const CODECAPI_AV_LOW_LATENCY_MODE: GUID = GUID::from_u128(0x9c27891a_ed7a_40e1_88e8_b22727a024ee);
+// Standard Windows Media Foundation subtype GUID for AV1 (FOURCC 'AV01')
+const MF_VIDEO_FORMAT_AV1: GUID = GUID::from_u128(0x31305641_0000_0010_8000_00aa00389b71);
 
 struct OutputLayout {
     coded_height: u32,
@@ -38,12 +40,7 @@ impl HwMediaFoundationDecoder {
         let input_subtype = match codec {
             VideoCodec::H264 => MFVideoFormat_H264,
             VideoCodec::H265 => MFVideoFormat_HEVC,
-            VideoCodec::Av1 => {
-                return Err(VideoError::Init(
-                    "MediaFoundation",
-                    "AV1 uses Dav1dDecoder".into(),
-                ));
-            }
+            VideoCodec::Av1 => MF_VIDEO_FORMAT_AV1,
         };
 
         unsafe {
@@ -159,20 +156,28 @@ impl VideoDecoder for HwMediaFoundationDecoder {
         is_keyframe: bool,
     ) -> Result<Option<(u32, u32, Vec<u8>)>, VideoError> {
         if is_config {
-            let is_reconfig = !self.config_nal.is_empty() && self.config_nal != payload;
+            let effective_cfg = if self.codec == VideoCodec::Av1
+                && payload.len() > 4
+                && payload[0] == 0x81
+            {
+                &payload[4..]
+            } else {
+                payload
+            };
+            let is_reconfig = !self.config_nal.is_empty() && self.config_nal != effective_cfg;
             if is_reconfig {
                 if let Ok(mut fresh) = Self::new(
                     self.codec,
                     self.layout.display_height as u16,
                     self.layout.display_width as u16,
                 ) {
-                    fresh.config_nal = payload.to_vec();
+                    fresh.config_nal = effective_cfg.to_vec();
                     *self = fresh;
                     return Ok(None);
                 }
             }
             self.config_nal.clear();
-            self.config_nal.extend_from_slice(payload);
+            self.config_nal.extend_from_slice(effective_cfg);
             return Ok(None);
         }
 
