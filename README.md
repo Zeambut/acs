@@ -4,6 +4,16 @@ Desktop Android screen mirroring and control client for Windows built with **Rus
 
 ![ASC Dashboard](assets/dashboard.png)
 
+## Quick Start (Windows Release)
+
+1. Download and extract the latest `ASC-v*-windows-x64.zip` from [GitHub Releases](https://github.com/Zeambut/acs/releases).
+2. Install **Android Platform-Tools (`adb.exe`)** once if you don't already have it:
+   ```powershell
+   winget install Google.PlatformTools
+   ```
+   *(Or download the official [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) zip and place `adb.exe`, `AdbWinApi.dll`, and `AdbWinUsbApi.dll` next to `asc-app.exe`.)*
+3. Enable **USB Debugging** on your Android device, connect via USB, and run `asc-app.exe`.
+
 ## Features
 
 - **Low-Latency Mirroring**: Multi-codec video pipeline (`H.264`, `H.265/HEVC`, and `AV1` via Windows Media Foundation, with optional dynamic Cisco `openh264-*.dll` software fallback) with automatic dynamic rotation (`Portrait <-> Landscape`).

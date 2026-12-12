@@ -90,10 +90,27 @@ impl AdbClient {
                 }
             }
             if let Ok(local_app_data) = std::env::var("LOCALAPPDATA") {
-                let candidate = PathBuf::from(local_app_data)
-                    .join("Android")
-                    .join("Sdk")
-                    .join("platform-tools")
+                for candidate in [
+                    PathBuf::from(&local_app_data)
+                        .join("Microsoft")
+                        .join("WinGet")
+                        .join("Links")
+                        .join("adb.exe"),
+                    PathBuf::from(&local_app_data)
+                        .join("Android")
+                        .join("Sdk")
+                        .join("platform-tools")
+                        .join("adb.exe"),
+                ] {
+                    if candidate.is_file() {
+                        return Ok(Self { adb_path: candidate });
+                    }
+                }
+            }
+            if let Ok(profile) = std::env::var("USERPROFILE") {
+                let candidate = PathBuf::from(profile)
+                    .join("scoop")
+                    .join("shims")
                     .join("adb.exe");
                 if candidate.is_file() {
                     return Ok(Self { adb_path: candidate });
