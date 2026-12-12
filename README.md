@@ -2,6 +2,8 @@
 
 Desktop Android screen mirroring and control client for Windows built with **Rust**, **GPUI**, and a custom lightweight Android server (`asc-server.jar`). Works over USB or Wi-Fi with no root access, no APK installation on the device, and no FFmpeg dependency.
 
+![ASC Dashboard](assets/dashboard.png)
+
 ## Features
 
 - **Low-Latency Mirroring**: Multi-codec video pipeline (`H.264` via OpenH264, `H.265/HEVC` via Windows Media Foundation, `AV1` via dav1d) with automatic dynamic rotation (`Portrait <-> Landscape`).
